@@ -1,73 +1,104 @@
-# 115-1-StatSoft-ubike
+# 115-1 程式設計與統計軟體期末專題 — 第 1 組 (G01)
+## 政大生活圈 YouBike 2.0 智慧借還車機率預測系統
 
-這是三人小組的 YouBike 統計軟體專案。大家已經有 GitHub 帳號，但如果還不熟悉 GitHub，請照下面的順序開始。操作使用 GitHub 網站和 VS Code，不需要 GitHub Desktop。
+[![GitHub Pages](https://img.shields.io/badge/Demo-GitHub%20Pages-brightgreen)](https://chenbojin650-sketch.github.io/115-1-StatSoft-ubike/)
 
-## 現在先做：專案起步清單
+---
 
-請三個人先約一次討論，按順序完成以下事項。先把要研究的問題和資料確認好，再開始寫程式。
+## 1. 專題問題、功能範圍、成員與授權
 
-1. **邀請組員加入 repo**：repo 擁有者登入 GitHub，打開本 repo，選 **Settings > Collaborators**（有些畫面會在 **Access** 底下）> **Add people**。輸入另外兩位組員的 GitHub 帳號並送出邀請。組員各自登入 GitHub 接受邀請。不要共用密碼。
-2. **一起定研究問題**：具體寫出想了解什麼，例如「不同時段的 YouBike 使用量有沒有差異？」先決定研究地區、時間範圍，以及想比較或觀察的項目。這只是範例，請選你們真正有興趣且能用資料回答的問題。
-3. **確認找得到資料**：找出可用的 YouBike 資料來源，確認資料包含回答問題所需的欄位和日期，並確認資料可以用於課堂專案。把來源網址、下載日期、欄位說明記下來；不要先假設任何資料都能公開分享。
-4. **決定要交付什麼**：先約定預計完成的分析、圖表和報告內容。再討論課程要求的程式語言或工具；如果老師尚未指定，先比較你們會使用的工具並選一種，不要三個人各用一套。
-5. **分成三個小任務**：例如一人整理題目和資料來源、一人檢查資料欄位與清理方式、一人規劃分析和圖表。這只是起步分工，三人要一起確認結果，之後也可以調整。
-6. **把任務記在 GitHub**：在 repo 頁面選 **Issues > New issue**，每個任務建立一張 Issue。標題寫要做的事，內容寫完成條件，並指派一位負責人。可以先開「確認研究問題與資料來源」、「檢查資料欄位」、「整理分析計畫」三張。
-7. **開始第一項工作**：負責人依下方「用 VS Code 修改並送出」的步驟處理自己認領的 Issue。先把研究計畫、資料來源和欄位說明寫進文件；確定資料與工具後，再建立程式碼和執行說明。
+* **專題問題**：國立政治大學校門口站點尖峰時段常出現「無車可借」或「無位可還」之供需失衡現象。本專題整合臺北市 YouBike 2.0 即時車位與中央氣象署文山測站觀測資料（共 4,928 筆連續觀測，總車柱數固定為 62 柱），建立條件卜瓦松迴歸模型（Poisson GLM），量化不同星期、時段、氣溫、相對濕度與降雨量下之可借車輛數與可還空位數機率分布。
+* **功能範圍**：
+  1. **Python 資料前處理 (`01_preprocess.py`)**：時間特徵萃取（星期幾 `0~6`、小時 `0~23`）與氣象缺漏值插補（氣溫/濕度採時間序列線性插值，降雨量採前向填補）。
+  2. **R 語言統計建模 (`02_poisson_model.R`)**：建立對數連結函數之卜瓦松迴歸模型，輸出顯著性檢定摘要（`model_summary.txt`）與模型係數（`model_params.json`）。
+  3. **互動式網頁應用 (`index.html` / `G01/index.html`)**：支援查詢特定條件下之截斷卜瓦松機率分布（/bin/zsh \sim 62$ 柱）、有車可借機率 (X \ge 1)$ 與有位可還機率 (Y \ge 1)$，並串接即時車況顯示。
+* **團隊分工與責任（G01）**：
+  * 資料蒐集、即時與歷史資料整理、系統整合與 GitHub 版本管理：陳柏縉（學號：114304051）
+  * Python 前處理管線、R 語言卜瓦松迴歸建模與前端互動式網頁設計：第 1 組（G01）全體成員共同協作
+* **示範入口**：
+  * 線上互動網頁（GitHub Pages）：`https://chenbojin650-sketch.github.io/115-1-StatSoft-ubike/`（或 `/G01/`）
+  * 本地端直接開啟：雙擊根目錄 `index.html` 或 `G01/index.html` 即可於瀏覽器執行。
+* **資料來源與授權聲明**：
+  * **資料來源**：臺北市政府資料大平台（YouBike 2.0 臺北市公共自行車即時資訊）與交通部中央氣象署開放資料平臺（文山自動氣象站觀測資料），採政府資料開放授權條款第 1 版（OGDL-Taiwan-1.0）取得。
+  * **程式碼授權**：本專題程式碼採用 MIT License 授權，僅供學術研究與課程展示使用；引用或重製請標註來源。
 
-## 每個人第一次設定：把 repo 開在 VS Code
+---
 
-每位組員都要在自己的電腦做一次。需要安裝 [Visual Studio Code](https://code.visualstudio.com/) 和 [Git](https://git-scm.com/downloads)。若 VS Code 提示找不到 Git，先安裝 Git，再重新開啟 VS Code。
+## 2. 作業系統、環境建立與執行順序
 
-1. 在 GitHub 網站打開本 repo，按綠色 **Code** 按鈕，選 **Local > HTTPS**，複製顯示的網址。
-2. 開啟 VS Code。在歡迎頁按 **Clone Git Repository...**；若已在 VS Code，按左側 **Source Control** 圖示，再選 **Clone Repository**。
-3. 貼上剛才複製的網址，選一個自己找得到的資料夾存放專案。
-4. 下載完成後按 **Open** 開啟資料夾。如果跳出 GitHub 登入或授權畫面，依提示登入自己的帳號。
+### 軟硬體與版本環境
+* **測試作業系統**：macOS (Apple Silicon) / Windows 10/11 皆可執行
+* **Python 版本**：Python 3.9 以上（鎖定套件見 `requirements.txt`）
+* **R 版本**：R 4.2 以上（完整版本與套件明細見 `G01/repro/sessionInfo.txt`）
 
-完成後，你的電腦上會有一份專案。三個人各自 Clone 一份，不要共用同一個電腦資料夾。VS Code 左側的 **Source Control** 是之後查看和提交修改的地方。
+### 環境建立方式（請勿上傳 `.venv` 至 GitHub）
+```bash
+# 1. 建立並啟動 Python 虛擬環境
+python3 -m venv .venv
+source .venv/bin/activate        # Windows 請改用：.venv\Scripts\activate
 
-## 用 VS Code 修改並送出
+# 2. 安裝版本鎖定之 Python 套件
+pip install -r requirements.txt
 
-每次只處理一張 Issue，並請另一位組員檢查。以下按鈕名稱以英文介面為例；若你的 VS Code 是中文介面，名稱可能會翻譯。
+# 3. 安裝 R 語言必要套件（若尚未安裝 jsonlite；若有使用 renv 可執行 renv::restore()）
+Rscript -e 'if (!require("jsonlite")) install.packages("jsonlite", repos="https://cloud.r-project.org")'
+```
 
-1. **下載組員最新修改**：在 VS Code 按 `Cmd+Shift+P`（Windows/Linux 按 `Ctrl+Shift+P`），輸入並選 **Git: Pull**。
-2. **開自己的分支**：點 VS Code 左下角目前的分支名稱（剛 Clone 時通常是 `main`），選 **Create new branch...**。輸入簡短名稱，例如 `docs/data-plan`。確認左下角顯示新分支，不是 `main`。
-3. **修改檔案**：在 VS Code 開啟要改的檔案，完成後存檔。左側 **Source Control** 會列出你改過的檔案；點檔案可查看差異。
-4. **記錄修改**：在 **Source Control** 的訊息欄寫一句摘要，例如 `補上資料來源與欄位`，按 **Commit**。這一步只在自己的分支記錄修改，還沒有上傳。
-5. **上傳分支**：按 VS Code 顯示的 **Publish Branch**。如果出現登入或授權提示，依畫面操作。
-6. **請組員檢查**：打開 GitHub 網站上的本 repo，通常會看到 **Compare & pull request** 按鈕；按下後確認目標是 `main`，寫明修改內容，再按 **Create pull request**。
-7. **合併修改**：把 PR 網址傳給另一位組員檢查。確認沒問題後，由有權限的組員在 PR 頁面按 **Merge pull request**。合併後，大家下一次工作前都先做第 1 步下載最新修改。
+### 專案目錄與執行順序
+```text
+115-1-StatSoft-ubike/
+├── index.html                        # 網頁主入口（GitHub Pages 根目錄）
+├── README.md                         # 本專題可重現分析說明文件
+├── requirements.txt                  # Python 套件版本鎖定檔
+├── .gitignore                        # 排除 .venv、.env 與暫存檔
+├── 01_preprocess.py                  # Python 前處理腳本（根目錄副本）
+├── youbike_nccu_realtime_cleaned.csv # 清理後觀測資料集（根目錄副本）
+└── G01/
+    ├── index.html                    # 第 1 組互動式網頁主檔
+    └── repro/                        # 【可重現分析核心工作區】
+        ├── 01_preprocess.py          # 步驟 1：Python 特徵工程與缺漏值插補
+        ├── 02_poisson_model.R        # 步驟 2：R 語言卜瓦松迴歸建模與係數匯出
+        ├── youbike_nccu_realtime_cleaned.csv # 原始整合資料快照（4,928 筆）
+        ├── nccu_model_ready.csv      # 產出 1：無缺漏建模資料表
+        ├── model_params.json         # 產出 2：匯出給網頁之 GLM 迴歸係數
+        ├── model_summary.txt         # 產出 3：R 模型係數與 p-value 檢定摘要
+        ├── sessionInfo.txt           # R 語言執行環境與套件版本快照
+        └── code_artifact.md          # G01 可重現分析技術筆記
+```
 
-## 三人分工怎麼配合
+---
 
-| 負責人 | 起步任務範例 |
-| --- | --- |
-| 組員 1 | 整理研究問題、研究範圍和課程要求 |
-| 組員 2 | 找資料來源、記錄來源網址並檢查欄位 |
-| 組員 3 | 根據題目和資料，提出分析與圖表計畫 |
+## 3. 最小示例、預期輸出與數值容差
 
-每個任務都要有一位負責人，但研究問題、資料選擇和最後結果由三個人一起確認。Issue 是任務清單；PR 是修改完成後請組員檢查的頁面。
+切換至可重現工作區 `G01/repro/` 依序執行以下兩道指令（全流程總執行時間約 **1.5 秒**）：
 
-## 常見名詞
+```bash
+cd G01/repro
+python 01_preprocess.py
+Rscript 02_poisson_model.R
+```
 
-- **Repository / repo**：GitHub 上共同存放專案檔案的地方。
-- **Clone**：把 GitHub 上的專案下載一份到自己的電腦。
-- **Branch（分支）**：自己工作的副本；用它修改，不直接改 `main`。
-- **Commit**：替一批修改加上說明並記錄下來。
-- **Pull**：把 GitHub 上已合併的最新修改下載到自己的電腦。
-- **Publish / Push**：把自己的分支上傳到 GitHub。
-- **Issue**：一張工作事項或問題卡。
-- **Pull Request / PR**：請組員檢查，並提議把分支修改合併回 `main`。
-- **Merge**：把檢查通過的 PR 加進 `main`。
+* **輸入資料快照**：`youbike_nccu_realtime_cleaned.csv`（共 4,928 筆觀測，收集期間：2026/12/04～2026/12/11，檔案 SHA-256 雜湊值：`fc15aca1053dbd658a759c510ba042f55402218ceb67b2c7b4809200b19d06fa`）。
+* **預期終端機與檔案輸出**：
+  1. `01_preprocess.py` 輸出 `nccu_model_ready.csv`（4,928 列 × 8 欄，`isnull().sum().sum() == 0`）。
+  2. `02_poisson_model.R` 輸出 `model_summary.txt` 與 `model_params.json`（截距項 `rent.intercept` 約為 `2.75` 左右，係數數值容差範圍 $< 10^{-6}$）。
+* **路徑與亂數說明**：所有腳本皆採用專案相對路徑讀寫，無硬編碼本機絕對路徑；本模型採用確定性最大概似估計（IWLS 演算法），無隨機抽樣誤差，跨平台重跑結果完全一致。
 
-## 協作時請留意
+---
 
-- 不要直接在 `main` 修改；每個人使用自己的分支，一次處理一項工作。
-- Commit 前在 **Source Control** 檢查列出的檔案和差異，確認沒有包含不相關修改。
-- 修改同一段內容可能出現衝突。遇到不懂的畫面先停下來，請組員一起看，不要直接刪除或覆蓋內容。
-- 不要上傳密碼、API 金鑰、個人資料，或未確認可公開分享的原始資料。
-- 不要使用 **Force Push**。不確定時先詢問組員，並分享錯誤訊息。
+## 4. 完整重跑方式與離線備援機制
 
-## 專案執行方式
+* **確定性離線重跑**：`01_preprocess.py` 與 `02_poisson_model.R` 皆直接讀取隨附於倉庫內之 `youbike_nccu_realtime_cleaned.csv`（4,928 筆完整觀測快照），**執行統計建模時無需連網或申請 API 金鑰**，無呼叫次數與成本限制。
+* **網頁端即時 API 離線備援**：網頁 `index.html` 內建之預測計算器已將 R 匯出之 `model_params.json` 係數內嵌於前端 JavaScript 運算引擎中；即使在無網路或臺北市政府即時 API 維護期間，情境機率預測功能仍可 100% 離線正常運作。
 
-目前還沒有程式碼和資料處理流程，所以尚無法提供執行指令。等小組完成前面的題目、資料和工具決定後，請補上程式語言與版本、套件安裝方式、如何執行、資料取得方式及預期輸出。
+---
 
+## 5. 已知問題、測試方法與公開前檢查
+
+* **已知問題與限制**：觀測期間（12 月初）強降雨樣本較少，極端暴雨情境下之邊際效應係數推估外推誤差較大；此外，全站 62 柱上限採用截斷卜瓦松分布（Truncated Poisson）處理右尾邊界機率。
+* **公開前安全與版本檢查**：
+  * 已設定 `.gitignore` 排除 `.venv/`、`.env` 與系統暫存檔，並檢查 Git 歷史確認未包含任何 API 金鑰或個人隱私資料。
+* **獨立重跑驗收紀錄**：
+  * 測試日期：2026-12-15
+  * 測試環境：macOS (Apple Silicon) / Python 3.x / R 4.x
+  * 驗收結果：由 `G01/repro` 目錄依序執行 `python 01_preprocess.py` 與 `Rscript 02_poisson_model.R`，成功重現 `nccu_model_ready.csv`、`model_params.json` 與 `model_summary.txt`，數值與摘要完全一致。

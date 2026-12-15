@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G01 政大 YouBike 智慧借還車機率預測系統 | NCCU YouBike Analytics</title>
+  <style>
+    :root {
+      --yb-yellow: #FFB800;
+      --yb-yellow-light: #FFF7E0;
+      --yb-orange: #F37021;
+      --yb-orange-dark: #D95B10;
+      --yb-green: #2E9E5B;
+      --yb-green-light: #E8F7EE;
+      --yb-blue: #2B6CB0;
+      --yb-blue-light: #EBF8FF;
+      --yb-dark: #1E242B;
+      --yb-slate: #4A5568;
+      --yb-muted: #718096;
+      --yb-bg: #F7F8FA;
+      --yb-card: #FFFFFF;
+      --yb-border: #E2E8F0;
+      --shadow-sm: 0 2px 8px rgba(30, 36, 43, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 36, 43, 0.09);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--yb-bg);
+      color: var(--yb-dark);
+      line-height: 1.65;
+    }
+
+    /* Header / Navbar */
+    header {
+      background: linear-gradient(135deg, var(--yb-yellow) 0%, #FFA200 55%, var(--yb-orange) 100%);
+      color: var(--yb-dark);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(243, 112, 33, 0.22);
+    }
+
+    .nav-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-badge {
+      background: var(--yb-dark);
+      color: var(--yb-yellow);
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #1A1A1A;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #1A1A1A;
+      font-weight: 700;
+      font-size: 0.94rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    /* Hero Banner (with integrated Project Abstract) */
+    .hero {
+      background: linear-gradient(180deg, #FFF5D6 0%, var(--yb-bg) 100%);
+      border-bottom: 1px solid var(--yb-border);
+      padding: 2.35rem 1.5rem 2rem;
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-text {
+      flex: 1 1 620px;
+    }
+
+    .station-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--yb-orange);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero h1 {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--yb-dark);
+      margin-bottom: 0.75rem;
+      line-height: 1.3;
+    }
+
+    .hero-summary {
+      color: var(--yb-slate);
+      font-size: 0.98rem;
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.72);
+      border-left: 4px solid var(--yb-yellow);
+      padding: 0.85rem 1.1rem;
+      border-radius: 0 12px 12px 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      flex: 0 0 auto;
+    }
+
+    @media (max-width: 920px) {
+      .hero-stats {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+
+    .stat-chip {
+      background: var(--yb-card);
+      border: 1px solid var(--yb-border);
+      border-left: 4px solid var(--yb-orange);
+      border-radius: var(--radius-md);
+      padding: 0.8rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      min-width: 155px;
+    }
+
+    .stat-chip .label {
+      font-size: 0.78rem;
+      color: var(--yb-muted);
+      font-weight: 600;
+    }
+
+    .stat-chip .val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--yb-dark);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.1rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--yb-dark);
+    }
+
+    .section-header h2::before {
+      content: "";
+      display: inline-block;
+      width: 6px;
+      height: 24px;
+      background: var(--yb-orange);
+      border-radius: 4px;
+    }
+
+    .section-header p {
+      color: var(--yb-muted);
+      font-size: 0.94rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Predictor Grid */
+    .predictor-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .predictor-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--yb-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--yb-border);
+      box-shadow: var(--shadow-md);
+      padding: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 2px solid var(--yb-yellow-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .form-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .value-badge {
+      background: var(--yb-yellow-light);
+      color: var(--yb-orange-dark);
+      font-weight: 800;
+      padding: 0.15rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      border: 1px solid rgba(243, 112, 33, 0.25);
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1.5px solid var(--yb-border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--yb-dark);
+      background-color: #FFFFFF;
+      transition: border-color 0.2s;
+    }
+
+    select:focus, input[type="number"]:focus {
+      outline: none;
+      border-color: var(--yb-orange);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--yb-orange);
+      cursor: pointer;
+      height: 6px;
+      margin-top: 0.25rem;
+    }
+
+    .range-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--yb-muted);
+      margin-top: 0.15rem;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--yb-border);
+    }
+
+    .preset-btn {
+      flex: 1 1 auto;
+      background: var(--yb-bg);
+      border: 1px solid var(--yb-border);
+      color: var(--yb-slate);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover {
+      background: var(--yb-yellow-light);
+      border-color: var(--yb-yellow);
+      color: var(--yb-dark);
+    }
+
+    /* Results Panel */
+    .results-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid var(--yb-border);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-card.rent {
+      border-top: 5px solid var(--yb-orange);
+      background: linear-gradient(180deg, #FFF9F2 0%, #FFFFFF 60%);
+    }
+
+    .kpi-card.return {
+      border-top: 5px solid var(--yb-green);
+      background: linear-gradient(180deg, #F2FBF6 0%, #FFFFFF 60%);
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .kpi-tag {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .kpi-card.rent .kpi-tag {
+      background: #FFE8D6;
+      color: var(--yb-orange-dark);
+    }
+
+    .kpi-card.return .kpi-tag {
+      background: var(--yb-green-light);
+      color: var(--yb-green);
+    }
+
+    .kpi-prob {
+      font-size: 2.55rem;
+      font-weight: 900;
+      line-height: 1.15;
+      margin: 0.25rem 0;
+    }
+
+    .kpi-card.rent .kpi-prob {
+      color: var(--yb-orange);
+    }
+
+    .kpi-card.return .kpi-prob {
+      color: var(--yb-green);
+    }
+
+    .kpi-sub {
+      font-size: 0.88rem;
+      color: var(--yb-slate);
+    }
+
+    .kpi-sub strong {
+      color: var(--yb-dark);
+    }
+
+    /* Chart Card */
+    .chart-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-group {
+      display: inline-flex;
+      background: var(--yb-bg);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--yb-border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--yb-slate);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active.rent-tab {
+      background: var(--yb-orange);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(243, 112, 33, 0.3);
+    }
+
+    .tab-btn.active.return-tab {
+      background: var(--yb-green);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(46, 158, 91, 0.3);
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: #FCFCFD;
+      border: 1px solid var(--yb-border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.75rem 0.5rem 0.5rem;
+    }
+
+    canvas#distChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(30, 36, 43, 0.95);
+      color: #FFFFFF;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .chart-caption {
+      margin-top: 0.65rem;
+      font-size: 0.83rem;
+      color: var(--yb-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Downloads Grid (3 items: Slides, Report, Video) */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .download-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.25rem;
+      border: 1.5px solid var(--yb-border);
+      border-radius: var(--radius-md);
+      background: var(--yb-card);
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .download-card:hover {
+      border-color: var(--yb-orange);
+      background: #FFFDF9;
+      transform: translateY(-2px);
+    }
+
+    .doc-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+    }
+
+    .file-badge {
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 0.76rem;
+      padding: 0.45rem 0.55rem;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .file-badge.pdf {
+      background: #E53E3E;
+    }
+
+    .file-badge.video {
+      background: var(--yb-blue);
+    }
+
+    .doc-title {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--yb-dark);
+      margin-bottom: 0.2rem;
+    }
+
+    .doc-meta {
+      font-size: 0.83rem;
+      color: var(--yb-muted);
+      line-height: 1.5;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: var(--yb-orange);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.58rem 1rem;
+      border-radius: 8px;
+      transition: background 0.2s;
+      width: 100%;
+    }
+
+    .btn-download:hover {
+      background: var(--yb-orange-dark);
+    }
+
+    .btn-download.video-btn {
+      background: var(--yb-blue);
+    }
+
+    .btn-download.video-btn:hover {
+      background: #2C5282;
+    }
+
+    /* Statistical Methodology Section */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 860px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theory-card {
+      background: var(--yb-card);
+      border: 1px solid var(--yb-border);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theory-step {
+      display: inline-block;
+      background: var(--yb-yellow);
+      color: var(--yb-dark);
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+    }
+
+    .theory-card h3 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: var(--yb-dark);
+    }
+
+    .theory-card p {
+      font-size: 0.9rem;
+      color: var(--yb-slate);
+    }
+
+    .formula-box {
+      margin-top: 0.75rem;
+      background: var(--yb-bg);
+      border-left: 3px solid var(--yb-orange);
+      padding: 0.5rem 0.75rem;
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 0.92rem;
+      color: var(--yb-dark);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* Discreet Collapsible Data Preprocessing Note */
+    details.preprocessing-note {
+      margin-top: 1.25rem;
+      background: #F1F4F8;
+      border: 1px solid var(--yb-border);
+      border-radius: 10px;
+      padding: 0.8rem 1.15rem;
+      font-size: 0.86rem;
+      color: var(--yb-muted);
+    }
+
+    details.preprocessing-note summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--yb-slate);
+      user-select: none;
+    }
+
+    details.preprocessing-note summary:hover {
+      color: var(--yb-orange-dark);
+    }
+
+    details.preprocessing-note .note-body {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed #CBD5E0;
+      line-height: 1.65;
+      color: var(--yb-slate);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    /* Team & Division Table Section (at bottom) */
+    .table-wrapper {
+      overflow-x: auto;
+      background: var(--yb-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--yb-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    table.team-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    table.team-table thead {
+      background: var(--yb-yellow-light);
+      border-bottom: 2px solid var(--yb-yellow);
+    }
+
+    table.team-table th {
+      padding: 0.85rem 1.1rem;
+      font-weight: 800;
+      color: var(--yb-dark);
+      white-space: nowrap;
+    }
+
+    table.team-table td {
+      padding: 0.85rem 1.1rem;
+      border-bottom: 1px solid var(--yb-border);
+      color: var(--yb-slate);
+    }
+
+    table.team-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.team-table tbody tr:hover {
+      background: #FAFAFA;
+    }
+
+    .role-badge {
+      display: inline-block;
+      background: var(--yb-bg);
+      border: 1px solid var(--yb-border);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--yb-dark);
+    }
+
+    footer {
+      background: var(--yb-dark);
+      color: #A0AEC0;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.85rem;
+    }
+
+    footer strong {
+      color: var(--yb-yellow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-badge">🚲 G01｜YouBike 2.0</div>
+        <div class="brand-title">政大站借還車機率分析平台</div>
+      </div>
+      <nav class="nav-links">
+        <a href="#predictor">即時機率預測</a>
+        <a href="#downloads">成果與影片下載</a>
+        <a href="#methodology">統計模型說明</a>
+        <a href="#team">成員與分工</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section (with integrated Project Summary) -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="station-pill">📍 觀測站點：國立政治大學（總車柱 62 格）｜第 1 組（G01）</div>
+        <h1>出門前先算一步：政大 YouBike 借還車機率預測</h1>
+        <div class="hero-summary">
+          <strong>專案摘要：</strong>「國立政治大學 YouBike 站」是連接校園與捷運動物園站、木柵生活圈的核心轉乘節點，師生在上下課尖峰或突發降雨時常面臨無車可借或滿站無位可還的困擾。本專題整合政大站 4,928 筆即時車柱紀錄與文山氣象觀測資料，先以 <strong>Python</strong> 進行時間校正與缺漏值插補，再由 <strong>R 語言</strong>建立卜瓦松迴歸模型（Poisson Regression）估計條件期望值並匯出參數，讓使用者輸入星期、時段與當下天氣，即可即時檢視「借得到車」與「有位可還」的成功率及 0～62 格完整機率分布。
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-chip">
+          <div class="label">站點總車柱數</div>
+          <div class="val">62 格</div>
+        </div>
+        <div class="stat-chip">
+          <div class="label">有效觀測筆數</div>
+          <div class="val">4,928 筆</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- Section 1: Interactive Predictor -->
+    <section id="predictor">
+      <div class="section-header">
+        <h2>情境條件設定與機率分布預測</h2>
+        <p>調整左側時間與氣象參數，右側將即時更新「借車 / 還車成功率」與「0～62 台車柱數量機率分布圖」。</p>
+      </div>
+
+      <div class="predictor-grid">
+        <!-- Input Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>⚙️ 輸入預測情境</span>
+            <span style="font-size: 0.78rem; color: var(--yb-muted); font-weight: 600;">即時連動計算</span>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="weekdayInput">星期幾</label>
+              <span class="value-badge" id="weekdayLabel">週一</span>
+            </div>
+            <select id="weekdayInput">
+              <option value="0" selected>星期一（上課日）</option>
+              <option value="1">星期二（上課日）</option>
+              <option value="2">星期三（上課日）</option>
+              <option value="3">星期四（上課日）</option>
+              <option value="4">星期五（上課日）</option>
+              <option value="5">星期六（週末）</option>
+              <option value="6">星期日（週末）</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="hourInput">幾點（24 小時制）</label>
+              <span class="value-badge" id="hourLabel">08:00</span>
+            </div>
+            <input type="range" id="hourInput" min="0" max="23" step="1" value="8" />
+            <div class="range-hints">
+              <span>00:00 凌晨</span>
+              <span>12:00 中午</span>
+              <span>23:00 深夜</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="tempInput">氣溫（°C）</label>
+              <span class="value-badge" id="tempLabel">23.5 °C</span>
+            </div>
+            <input type="range" id="tempInput" min="10" max="38" step="0.5" value="23.5" />
+            <div class="range-hints">
+              <span>10°C 偏冷</span>
+              <span>24°C 舒適</span>
+              <span>38°C 炎熱</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="humidityInput">相對濕度（%）</label>
+              <span class="value-badge" id="humidityLabel">85 %</span>
+            </div>
+            <input type="range" id="humidityInput" min="40" max="100" step="1" value="85" />
+            <div class="range-hints">
+              <span>40% 乾燥</span>
+              <span>75% 適中</span>
+              <span>100% 潮濕</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="rainInput">時降雨量（mm）</label>
+              <span class="value-badge" id="rainLabel">0.0 mm</span>
+            </div>
+            <input type="range" id="rainInput" min="0" max="15" step="0.5" value="0" />
+            <div class="range-hints">
+              <span>0 mm 無雨</span>
+              <span>2.5 mm 小雨</span>
+              <span>15 mm 大雨</span>
+            </div>
+          </div>
+
+          <!-- Quick Scenarios -->
+          <div style="font-size: 0.8rem; font-weight: 700; color: var(--yb-muted); margin-top: 0.75rem;">快捷情境測試：</div>
+          <div class="preset-row" style="margin-top: 0.45rem; border-top: none; padding-top: 0;">
+            <button type="button" class="preset-btn" onclick="applyPreset(0, 8, 22.0, 82, 0)">☀️ 週一早八上課</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(2, 13, 25.0, 75, 0)">🌤️ 週三中午尖峰</button>
+            <button type="button" class="preset-btn" onclick="applyPreset(3, 22, 19.5, 95, 4.5)">🌧️ 週四雨天深夜</button>
+          </div>
+        </div>
+
+        <!-- Output & Chart Card -->
+        <div class="results-stack">
+          <!-- KPI Probability Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card rent">
+              <div class="kpi-header">
+                <span>🚲 借得到車的機率</span>
+                <span class="kpi-tag">可借車輛 ≥ 1 台</span>
+              </div>
+              <div class="kpi-prob" id="rentProbDisplay">--%</div>
+              <div class="kpi-sub">
+                預期平均可借車輛：<strong id="rentMeanDisplay">-- 台</strong>（共 62 柱）<br/>
+                有 3 台以上可借的機率：<strong id="rentGe3Display">--%</strong>
+              </div>
+            </div>
+
+            <div class="kpi-card return">
+              <div class="kpi-header">
+                <span>🅿️ 有空位還車的機率</span>
+                <span class="kpi-tag">可還空位 ≥ 1 格</span>
+              </div>
+              <div class="kpi-prob" id="returnProbDisplay">--%</div>
+              <div class="kpi-sub">
+                預期平均可還空位：<strong id="returnMeanDisplay">-- 格</strong>（共 62 柱）<br/>
+                有 3 格以上空位的機率：<strong id="returnGe3Display">--%</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Probability Distribution Chart -->
+          <div class="card">
+            <div class="chart-controls">
+              <div>
+                <div style="font-weight: 800; font-size: 1.08rem;" id="chartTitle">可借車輛數量機率分布圖（0 ～ 62 台）</div>
+                <div style="font-size: 0.82rem; color: var(--yb-muted);">將滑鼠移至長條上，可查看「剛好 k 台/格」與「至少 k 台/格」的精確機率</div>
+              </div>
+              <div class="tab-group">
+                <button type="button" class="tab-btn active rent-tab" id="btnShowRent" onclick="switchChartMode('rent')">可借車輛分布</button>
+                <button type="button" class="tab-btn" id="btnShowReturn" onclick="switchChartMode('return')">可還空位分布</button>
+              </div>
+            </div>
+
+            <div class="chart-wrapper" id="chartContainer">
+              <canvas id="distChart"></canvas>
+              <div class="chart-tooltip" id="chartTooltip"></div>
+            </div>
+
+            <div class="chart-caption">
+              <span>橫軸：車柱數量 k（0 至 62）｜縱軸：發生機率 P(X = k)</span>
+              <span id="peakSummary">最可能出現數量：--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Deliverables & Media Download Center -->
+    <section id="downloads">
+      <div class="section-header">
+        <h2>專題成果與影音資源下載中心</h2>
+        <p>提供本組完整簡報、書面分析報告（PDF 檔）與專題成果介紹影片連結，歡迎下載或線上觀看。</p>
+      </div>
+
+      <div class="download-grid">
+        <!-- Slides PDF -->
+        <div class="download-card">
+          <div class="doc-top">
+            <div class="file-badge pdf">PDF</div>
+            <div>
+              <div class="doc-title">專案報告簡報檔</div>
+              <div class="doc-meta"><code>slides/G01_Slides.pdf</code><br/>研究動機、雙語言架構、模型視覺化與結論摘要</div>
+            </div>
+          </div>
+          <a href="./slides/G01_Slides.pdf" download="G01_Slides.pdf" class="btn-download">⬇ 下載專案簡報（PDF）</a>
+        </div>
+
+        <!-- Written Report PDF -->
+        <div class="download-card">
+          <div class="doc-top">
+            <div class="file-badge pdf">PDF</div>
+            <div>
+              <div class="doc-title">完整書面分析報告</div>
+              <div class="doc-meta"><code>report/G01_Report.pdf</code><br/>資料前處理、R 語言卜瓦松迴歸檢定與模型驗證</div>
+            </div>
+          </div>
+          <a href="./report/G01_Report.pdf" download="G01_Report.pdf" class="btn-download">⬇ 下載書面報告（PDF）</a>
+        </div>
+
+        <!-- Presentation Video Link -->
+        <div class="download-card">
+          <div class="doc-top">
+            <div class="file-badge video">MP4</div>
+            <div>
+              <div class="doc-title">專題成果展示影片</div>
+              <div class="doc-meta">Google 雲端硬碟線上觀看<br/>5～7 分鐘系統操作演示、統計推論與 AI 協作說明</div>
+            </div>
+          </div>
+          <a href="#video-link-placeholder" target="_blank" rel="noopener noreferrer" class="btn-download video-btn" onclick="if(this.getAttribute('href')==='#video-link-placeholder'){alert('專題影片雲端連結將於定稿後更新至此按鈕！');return false;}">▶ 觀看專題影片（雲端連結）</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Statistical Methodology -->
+    <section id="methodology">
+      <div class="section-header">
+        <h2>統計模型與機率計算原理</h2>
+        <p>後台統計模型與機率參數由 <strong>R 語言</strong>（<code>glm(..., family = poisson)</code>）估計產生，網頁前端負責將機率分布即時視覺化呈現：</p>
+      </div>
+
+      <div class="theory-grid">
+        <div class="theory-card">
+          <span class="theory-step">原理一｜時間與氣象特徵編碼</span>
+          <h3>虛擬變數與環境因子整合</h3>
+          <p>
+            借還車人潮具有高度的週期性（例如平日早八與中午下課潮、週末休閒潮），且受氣溫、濕度與降雨顯著影響。我們將「星期幾」與「小時」轉為虛擬變數（Dummy Variables），並加入連續氣象變數共同解釋車柱變化。
+          </p>
+          <div class="formula-box">
+            η = β₀ + Σβ_day·Day + Σβ_hr·Hour + β_T·氣溫 + β_H·濕度 + β_R·雨量
+          </div>
+        </div>
+
+        <div class="theory-card">
+          <span class="theory-step">原理二｜R 語言卜瓦松迴歸模型</span>
+          <h3>估計特定情境下的期望車輛數 λ</h3>
+          <p>
+            由於「可借車輛數」與「可還空位數」皆為非負整數（0, 1, 2…），我們使用 <strong>R 語言廣義線性模型（Poisson GLM）</strong>，透過對數連結函數（Log-link）確保預測出的平均數量 λ 恆為正數，並匯出迴歸係數供網頁調用。
+          </p>
+          <div class="formula-box">
+            ln(λ) = η &nbsp;⇒&nbsp; λ = E[X | 時間, 天氣] = exp(η)
+          </div>
+        </div>
+
+        <div class="theory-card">
+          <span class="theory-step">原理三｜截斷卜瓦松機率分布</span>
+          <h3>展開 0 ～ 62 格的完整機率長條圖</h3>
+          <p>
+            取得 R 模型輸出的期望值 λ 後，代入<strong>卜瓦松機率質量函數（PMF）</strong>計算剛好出現 k 台車（或 k 個空位）的機率；並針對政大站上限 62 格進行截斷歸一化，將 k ≥ 1 的機率加總即為「借得到車 / 有位可還」的總機率。
+          </p>
+          <div class="formula-box">
+            P(X = k) = (λᵏ · e⁻ᵏ) / k! &nbsp;（k = 0, 1, …, 62）
+          </div>
+        </div>
+      </div>
+
+      <!-- Discreet Collapsible Data Preprocessing & Reference Note -->
+      <details class="preprocessing-note">
+        <summary>📋 資料來源、前處理插補與雙語言分工說明（點擊展開細節）</summary>
+        <div class="note-body">
+          <p><strong>1. 資料蒐集與整合方式說明：</strong>本專題串接「臺北市政府交通局」與「交通部中央氣象署」兩大政府開放資料平臺之即時 API，透過自行撰寫之自動化排程程式，於 <strong>2026 年 12 月 4 日至 12 月 11 日</strong>期間同步定時擷取並依時間戳記（<code>record_time</code>）進行跨來源資料整合，篩選出「國立政治大學」站點共 <strong>4,928 筆</strong>即時車柱與氣象觀測紀錄作為實證分析樣本。</p>
+          <p><strong>2. R 與 Python 雙語言協作流程：</strong>先以 <strong>Python（pandas）</strong> 讀取精簡欄位後的「國立政治大學」站點共 4,928 筆歷史觀測紀錄（總車柱數固定為 62 柱），依日期（<code>weekday</code>）與觀測時間（<code>record_time</code>）轉換星期與小時特徵，並完成氣象缺漏值插補；接著將清理後的資料交由 <strong>R 語言（<code>glm(..., family = poisson)</code>）</strong> 建立卜瓦松迴歸模型、進行係數顯著性檢定並匯出參數供網頁前端繪製機率分布圖。</p>
+          <p><strong>3. 氣象缺漏值（NaN）處理：</strong>原始氣象資料中，氣溫與相對濕度有約 370 筆因氣象站短暫連線中斷產生缺漏，降雨量有 27 筆單點缺漏。為保留完整車輛借還樣本並符合氣象連續變化特性，氣溫與濕度採用<strong>時間序列線性插值法（Time-based Linear Interpolation）</strong>平滑推估補齊，降雨量則採用<strong>前向填補法（Forward Fill）</strong>沿用前一刻觀測狀態。此外，模型直接以實際觀測的 <code>available_rent_bikes</code> 與 <code>available_return_bikes</code> 分別建模，如實反映少數車柱維修鎖定之現場狀況。</p>
+          <div id="reference-list-block">
+            <p><strong>4. 官方參考資料來源與本組資料集下載：</strong></p>
+            <ol style="margin: 0.4rem 0 0.75rem 1.35rem; display: flex; flex-direction: column; gap: 0.35rem;">
+              <li>
+                臺北市政府交通局（2026）。YouBike2.0臺北市公共自行車即時資訊 [資料集]。臺北市資料大平臺。檢索日期：2026年12月3日，取自
+                <a href="https://data.taipei/dataset/detail?id=c6bc8aed-557d-41d5-bfb1-8da24f78f2fb" target="_blank" rel="noopener noreferrer" style="color: var(--yb-orange-dark); font-weight: 700; word-break: break-all;">https://data.taipei/dataset/detail?id=c6bc8aed-557d-41d5-bfb1-8da24f78f2fb</a>
+              </li>
+              <li>
+                交通部中央氣象署（2026）。自動氣象站-氣象觀測資料（O-A0001-001） [資料集]。氣象資料開放平臺。檢索日期：2026年12月3日，取自
+                <a href="https://opendata.cwa.gov.tw/dataset/observation/O-A0001-001" target="_blank" rel="noopener noreferrer" style="color: var(--yb-orange-dark); font-weight: 700; word-break: break-all;">https://opendata.cwa.gov.tw/dataset/observation/O-A0001-001</a>
+              </li>
+            </ol>
+            <a href="./repro/youbike_nccu_realtime_cleaned.csv" download="youbike_nccu_realtime_cleaned.csv" style="display: inline-flex; align-items: center; gap: 0.4rem; background: #FFFFFF; border: 1.5px solid var(--yb-orange); color: var(--yb-orange-dark); text-decoration: none; font-weight: 700; font-size: 0.84rem; padding: 0.42rem 0.85rem; border-radius: 8px;">
+              📥 下載本組蒐集整合之政大站觀測資料集（youbike_nccu_realtime_cleaned.csv）
+            </a>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Section 4: Team Members & Division of Labor (at bottom) -->
+    <section id="team">
+      <div class="section-header">
+        <h2>第 1 組（G01）成員與分工表</h2>
+        <p>本專題團隊成員職責分配與對應產出項目（具體名單與細節確認後更新）。</p>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="team-table">
+          <thead>
+            <tr>
+              <th>成員</th>
+              <th>負責角色</th>
+              <th>主要負責項目</th>
+              <th>對應產出成果</th>
+              <th>交叉審查人</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>組員 1（待填入姓名）</strong></td>
+              <td><span class="role-badge">問題與統計設計</span></td>
+              <td>界定研究問題、挑選變數、設計卜瓦松統計模型與假設檢定</td>
+              <td>書面報告方法論、統計模型說明</td>
+              <td>組員 2</td>
+            </tr>
+            <tr>
+              <td><strong>組員 2（待填入姓名）</strong></td>
+              <td><span class="role-badge">資料與程式實作</span></td>
+              <td>Python 資料清洗與缺漏值插補、R 語言卜瓦松迴歸建模與參數匯出</td>
+              <td>清理後資料集、R / Python 程式碼</td>
+              <td>組員 3</td>
+            </tr>
+            <tr>
+              <td><strong>組員 3（待填入姓名）</strong></td>
+              <td><span class="role-badge">網站開發與測試</span></td>
+              <td>互動式機率預測網頁建置、機率分布圖視覺化、情境與邊界測試</td>
+              <td><code>G01/index.html</code> 成果網站</td>
+              <td>組員 4</td>
+            </tr>
+            <tr>
+              <td><strong>組員 4（待填入姓名）</strong></td>
+              <td><span class="role-badge">整合與影音簡報</span></td>
+              <td>專案簡報製作、專題成果影片錄製剪輯、檔案結構打包與最終驗收</td>
+              <td>專案簡報 PDF、書面報告、專題影片</td>
+              <td>組員 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <strong>第 1 組（G01）國立政治大學 YouBike 借還車機率分析平台</strong> ｜ 115-1 程式設計與統計軟體期末專題
+  </footer>
+
+  <script>
+    // Poisson GLM parameters estimated via R glm(..., family = poisson) on NCCU dataset (N = 4,928)
+    const MODEL_PARAMS = {
+      rent: {
+        intercept: 2.491270785287841,
+        weekday: {
+          "0": 0.0,
+          "1": 0.030972350424007596,
+          "2": -0.5661761907004657,
+          "3": -1.0845677508833105,
+          "4": -0.09486029214765625,
+          "5": -0.7928005069081627,
+          "6": -0.00818074615132263
+        },
+        hour: {
+          "0": 0.0,
+          "1": 0.2948390720432867,
+          "2": 0.3867560796992977,
+          "3": 0.4847563577448884,
+          "4": 0.5531907310063193,
+          "5": 0.7301648773645356,
+          "6": 0.9688306451371933,
+          "7": 1.4760702153246363,
+          "8": 1.7962931687389625,
+          "9": 2.207906643285727,
+          "10": 2.423591631577988,
+          "11": 2.588997261835221,
+          "12": 2.7035649758039906,
+          "13": 2.8076276778686466,
+          "14": 2.794179190902875,
+          "15": 2.695976605489192,
+          "16": 2.2559268612421093,
+          "17": 1.557258901625173,
+          "18": 1.0139508002168427,
+          "19": 0.834396405186765,
+          "20": 0.7460702480884577,
+          "21": 0.18238283412660017,
+          "22": -0.609808693469709,
+          "23": -0.4807789736484399
+        },
+        air_temp_c: -0.061154511933376975,
+        rel_humidity: 0.006191697173191268,
+        precipitation_mm: -0.06898691764756207
+      },
+      return: {
+        intercept: 3.936291632626938,
+        weekday: {
+          "0": 0.0,
+          "1": -0.013837023669519166,
+          "2": 0.12204671628039487,
+          "3": 0.26546832352007055,
+          "4": -0.004097702359128319,
+          "5": 0.26013769205688186,
+          "6": 0.0072204013943001355
+        },
+        hour: {
+          "0": 0.0,
+          "1": -0.020562310047082477,
+          "2": -0.015566008869890902,
+          "3": -0.022511345745313216,
+          "4": -0.03350024659579043,
+          "5": -0.05776289580157801,
+          "6": -0.10189042903021062,
+          "7": -0.26533937946927855,
+          "8": -0.42142051769452155,
+          "9": -0.6825122675054996,
+          "10": -0.8225910984267685,
+          "11": -0.9495869858481485,
+          "12": -1.0460555043968722,
+          "13": -1.2228463888512247,
+          "14": -1.1316323387497893,
+          "15": -0.9745947224495909,
+          "16": -0.5654051631349254,
+          "17": -0.25505560212687456,
+          "18": -0.1308886872167328,
+          "19": -0.09677018276906008,
+          "20": -0.07836616433805807,
+          "21": -0.017406893831153847,
+          "22": 0.025689412313188886,
+          "23": 0.025245748566973536
+        },
+        air_temp_c: 0.011072421452882508,
+        rel_humidity: -0.0026954285801771144,
+        precipitation_mm: 0.022467009161709885
+      }
+    };
+
+    const MAX_SLOTS = 62;
+    const WEEKDAY_NAMES = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+    let currentChartMode = "rent";
+    let currentPmf = [];
+    let barRects = [];
+
+    function predictLambda(type, weekday, hour, temp, humidity, rain) {
+      const m = MODEL_PARAMS[type];
+      const eta =
+        m.intercept +
+        m.weekday[String(weekday)] +
+        m.hour[String(hour)] +
+        m.air_temp_c * temp +
+        m.rel_humidity * humidity +
+        m.precipitation_mm * rain;
+      return Math.min(Math.max(Math.exp(eta), 0.05), 61.5);
+    }
+
+    function computeTruncatedPoissonPMF(lambda, maxK) {
+      const logProbs = new Array(maxK + 1);
+      let maxLog = -Infinity;
+      let logFact = 0;
+
+      for (let k = 0; k <= maxK; k++) {
+        if (k > 0) logFact += Math.log(k);
+        const lp = k * Math.log(lambda) - lambda - logFact;
+        logProbs[k] = lp;
+        if (lp > maxLog) maxLog = lp;
+      }
+
+      let sumExp = 0;
+      const probs = new Array(maxK + 1);
+      for (let k = 0; k <= maxK; k++) {
+        const p = Math.exp(logProbs[k] - maxLog);
+        probs[k] = p;
+        sumExp += p;
+      }
+
+      for (let k = 0; k <= maxK; k++) {
+        probs[k] /= sumExp;
+      }
+      return probs;
+    }
+
+    function updateAll() {
+      const weekday = parseInt(document.getElementById("weekdayInput").value, 10);
+      const hour = parseInt(document.getElementById("hourInput").value, 10);
+      const temp = parseFloat(document.getElementById("tempInput").value);
+      const humidity = parseFloat(document.getElementById("humidityInput").value);
+      const rain = parseFloat(document.getElementById("rainInput").value);
+
+      document.getElementById("weekdayLabel").textContent = WEEKDAY_NAMES[weekday];
+      document.getElementById("hourLabel").textContent = String(hour).padStart(2, "0") + ":00";
+      document.getElementById("tempLabel").textContent = temp.toFixed(1) + " °C";
+      document.getElementById("humidityLabel").textContent = humidity + " %";
+      document.getElementById("rainLabel").textContent = rain.toFixed(1) + " mm";
+
+      const lambdaRent = predictLambda("rent", weekday, hour, temp, humidity, rain);
+      const lambdaReturn = predictLambda("return", weekday, hour, temp, humidity, rain);
+
+      const pmfRent = computeTruncatedPoissonPMF(lambdaRent, MAX_SLOTS);
+      const pmfReturn = computeTruncatedPoissonPMF(lambdaReturn, MAX_SLOTS);
+
+      const probRentGe1 = (1 - pmfRent[0]) * 100;
+      const probRentGe3 = (1 - (pmfRent[0] + pmfRent[1] + pmfRent[2])) * 100;
+
+      const probReturnGe1 = (1 - pmfReturn[0]) * 100;
+      const probReturnGe3 = (1 - (pmfReturn[0] + pmfReturn[1] + pmfReturn[2])) * 100;
+
+      const meanRent = pmfRent.reduce((acc, p, k) => acc + k * p, 0);
+      const meanReturn = pmfReturn.reduce((acc, p, k) => acc + k * p, 0);
+
+      document.getElementById("rentProbDisplay").textContent = probRentGe1.toFixed(1) + "%";
+      document.getElementById("rentMeanDisplay").textContent = meanRent.toFixed(1) + " 台";
+      document.getElementById("rentGe3Display").textContent = Math.max(0, probRentGe3).toFixed(1) + "%";
+
+      document.getElementById("returnProbDisplay").textContent = probReturnGe1.toFixed(1) + "%";
+      document.getElementById("returnMeanDisplay").textContent = meanReturn.toFixed(1) + " 格";
+      document.getElementById("returnGe3Display").textContent = Math.max(0, probReturnGe3).toFixed(1) + "%";
+
+      currentPmf = currentChartMode === "rent" ? pmfRent : pmfReturn;
+      drawChart(currentPmf);
+    }
+
+    function switchChartMode(mode) {
+      currentChartMode = mode;
+      const btnRent = document.getElementById("btnShowRent");
+      const btnReturn = document.getElementById("btnShowReturn");
+      const title = document.getElementById("chartTitle");
+
+      if (mode === "rent") {
+        btnRent.className = "tab-btn active rent-tab";
+        btnReturn.className = "tab-btn";
+        title.textContent = "可借車輛數量機率分布圖（0 ～ 62 台）";
+      } else {
+        btnRent.className = "tab-btn";
+        btnReturn.className = "tab-btn active return-tab";
+        title.textContent = "可還空位數量機率分布圖（0 ～ 62 格）";
+      }
+      updateAll();
+    }
+
+    function applyPreset(w, h, t, hum, r) {
+      document.getElementById("weekdayInput").value = w;
+      document.getElementById("hourInput").value = h;
+      document.getElementById("tempInput").value = t;
+      document.getElementById("humidityInput").value = hum;
+      document.getElementById("rainInput").value = r;
+      updateAll();
+    }
+
+    function drawChart(pmf, hoverIndex = -1) {
+      const canvas = document.getElementById("distChart");
+      const container = document.getElementById("chartContainer");
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      const width = rect.width - 20;
+      const height = rect.height - 20;
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const padLeft = 44;
+      const padRight = 14;
+      const padTop = 16;
+      const padBottom = 28;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      let maxP = Math.max(...pmf);
+      let peakK = pmf.indexOf(maxP);
+      const yMax = Math.max(Math.ceil(maxP * 100 * 1.18) / 100, 0.05);
+
+      const unitText = currentChartMode === "rent" ? "台車" : "格空位";
+      document.getElementById("peakSummary").textContent =
+        `最可能出現數量：${peakK} ${unitText}（機率 ${(maxP * 100).toFixed(1)}%）`;
+
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#718096";
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const gridSteps = 4;
+      for (let i = 0; i <= gridSteps; i++) {
+        const val = (yMax / gridSteps) * i;
+        const y = padTop + plotH - (val / yMax) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+        ctx.fillText((val * 100).toFixed(0) + "%", padLeft - 6, y);
+      }
+
+      const nBars = pmf.length;
+      const slotW = plotW / nBars;
+      const barW = Math.max(slotW * 0.72, 2);
+      barRects = [];
+
+      const primaryColor = currentChartMode === "rent" ? "#F37021" : "#2E9E5B";
+      const highlightColor = currentChartMode === "rent" ? "#FFB800" : "#1B6B3B";
+
+      for (let k = 0; k < nBars; k++) {
+        const p = pmf[k];
+        const barH = (p / yMax) * plotH;
+        const x = padLeft + k * slotW + (slotW - barW) / 2;
+        const y = padTop + plotH - barH;
+
+        barRects.push({ k, x: padLeft + k * slotW, w: slotW, y, h: barH });
+
+        ctx.fillStyle = k === hoverIndex ? highlightColor : primaryColor;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x, y, barW, Math.max(barH, 1), [2, 2, 0, 0]);
+        } else {
+          ctx.rect(x, y, barW, Math.max(barH, 1));
+        }
+        ctx.fill();
+
+        if (k % 5 === 0 || k === 62) {
+          ctx.fillStyle = "#4A5568";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(String(k), padLeft + k * slotW + slotW / 2, padTop + plotH + 6);
+        }
+      }
+    }
+
+    const canvasEl = document.getElementById("distChart");
+    const tooltipEl = document.getElementById("chartTooltip");
+
+    canvasEl.addEventListener("mousemove", (e) => {
+      const rect = canvasEl.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const found = barRects.find((b) => mouseX >= b.x && mouseX <= b.x + b.w);
+
+      if (found) {
+        const k = found.k;
+        const exactProb = (currentPmf[k] * 100).toFixed(2);
+        let cumGe = 0;
+        for (let i = k; i < currentPmf.length; i++) cumGe += currentPmf[i];
+        const cumProb = (cumGe * 100).toFixed(1);
+        const unit = currentChartMode === "rent" ? "台車" : "格空位";
+
+        tooltipEl.innerHTML = `
+          <strong>數量：${k} ${unit}</strong><br/>
+          剛好 ${k} ${unit}機率：<strong>${exactProb}%</strong><br/>
+          至少 ${k} ${unit}機率：<strong>${cumProb}%</strong>
+        `;
+        tooltipEl.style.opacity = "1";
+
+        let leftPos = found.x + 18;
+        if (leftPos + 175 > rect.width) leftPos = found.x - 175;
+        tooltipEl.style.left = Math.max(10, leftPos) + "px";
+        tooltipEl.style.top = "14px";
+
+        drawChart(currentPmf, k);
+      } else {
+        tooltipEl.style.opacity = "0";
+        drawChart(currentPmf, -1);
+      }
+    });
+
+    canvasEl.addEventListener("mouseleave", () => {
+      tooltipEl.style.opacity = "0";
+      drawChart(currentPmf, -1);
+    });
+
+    ["weekdayInput", "hourInput", "tempInput", "humidityInput", "rainInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateAll);
+    });
+
+    window.addEventListener("resize", () => drawChart(currentPmf));
+
+    updateAll();
+  </script>
+</body>
+</html>
