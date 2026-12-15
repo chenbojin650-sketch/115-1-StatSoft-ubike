@@ -1,4 +1,4 @@
-﻿weekday,record_time,station_name,total_slots,available_rent_bikes,available_return_bikes,weather_station,air_temp_c,rel_humidity,precipitation_mm
+﻿date,record_time,station_name,total_slots,available_rent_bikes,available_return_bikes,weather_station,air_temp_c,rel_humidity,precipitation_mm
 12/4,01:43,國立政治大學,62,6,56,文山,22.7,90.0,0.0
 12/4,02:23,國立政治大學,62,7,55,文山,23.7,85.0,0.0
 12/4,02:25,國立政治大學,62,7,55,文山,23.7,85.0,0.0

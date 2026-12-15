@@ -17,14 +17,14 @@ def main():
     print(f"成功讀取 {input_file}，原始資料筆數：{len(df)} 筆")
 
     # 2. 依日期 (12/4 ~ 12/11) 與觀測時間轉換星期幾 (0=週一 ~ 6=週日) 與小時 (0~23)
-    dt = pd.to_datetime("2026/" + df["weekday"].astype(str) + " " + df["record_time"].astype(str))
+    dt = pd.to_datetime("2026/" + df["date"].astype(str) + " " + df["record_time"].astype(str))
     df["day_of_week"] = dt.dt.dayofweek
     df["hour"] = dt.dt.hour
 
     # 3. 依時間排序並處理氣象缺漏值 (NaN)：
     #    - 氣溫與相對濕度具連續變化特性，採時間序列線性插值 (Linear Interpolation)
     #    - 降雨量具離散事件特性，採前向填補 (Forward Fill)
-    df = df.sort_values(["weekday", "record_time"]).reset_index(drop=True)
+    df = df.sort_values(["date", "record_time"]).reset_index(drop=True)
     df["air_temp_c"] = df["air_temp_c"].interpolate(method="linear").bfill()
     df["rel_humidity"] = df["rel_humidity"].interpolate(method="linear").bfill()
     df["precipitation_mm"] = df["precipitation_mm"].ffill().fillna(0.0)
